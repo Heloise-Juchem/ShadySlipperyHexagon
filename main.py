@@ -15,42 +15,40 @@ supabase: Client = create_client(
 )
 
 class Tabela:
-        def __init__(self, nome):
-            self.nome = nome
+    def __init__(self, nome):
+        self.nome = nome
 
-        def listarConteudo(self):
-            response = (
-                supabase.table(self.nome)
-                .select("*")
-                .execute()
-            )
-            return response
+    def listarConteudo(self):
+        response = (
+            supabase.table(self.nome)
+            .select("*")
+            .execute()
+        )
+        return response
 
-        def criarDataframe(self):
-            return pd.DataFrame(self.listarConteudo().data)
-
+    def criarDataframe(self):
+        return pd.DataFrame(self.listarConteudo().data)
 
 @app.route('/')
 def index():
-    tempo_estudo = Tabela("tempoEstudo")
+    tempo_estudo = Tabela("tempoestudo")
     df = tempo_estudo.criarDataframe()
     
-    df["horasSemanais"] = pd.to_numeric(df["horasSemanais"])
+    df["horassemanais"] = pd.to_numeric(df["horassemanais"])
     
-    media = df["horasSemanais"].mean()
-    mediana = df["horasSemanais"].median()
+    media = df["horassemanais"].mean()
+    mediana = df["horassemanais"].median()
    
-    moda = df["horasSemanais"].mode().iloc[0]
+    moda = df["horassemanais"].mode().iloc[0]
 
-    desvio_padrao = df["horasSemanais"].std()
-    variancia = df["horasSemanais"].var()
-    minimo = df["horasSemanais"].min()
-    maximo = df["horasSemanais"].max()
+    desvio_padrao = df["horassemanais"].std()
+    variancia = df["horassemanais"].var()
+    minimo = df["horassemanais"].min()
+    maximo = df["horassemanais"].max()
     amplitude = maximo - minimo
 
-    
     plt.figure(figsize=(12, 6))
-    plt.bar(df["nome"], df["horasSemanais"], color="skyblue")
+    plt.bar(df["nome"], df["horassemanais"], color="skyblue")
     plt.title("Horas de Estudo por Aluno")
     plt.xlabel("Alunos")
     plt.ylabel("Horas Semanais")
@@ -63,7 +61,6 @@ def index():
     plt.savefig("static/horas_estudo_alunos.png")
     plt.close()
 
-    
     return (
         "<h2>Tabela de Dados:</h2>"
         + df.to_html(index=False, border=1)
@@ -81,4 +78,4 @@ def index():
 )
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(debug=True)
